@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BelajarPas - Kuis Gaya Belajar</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6fb; color: #222; margin: 0; padding: 16px; }
+    .box { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; }
+    h1 { font-size: 24px; margin-top: 0; }
+    .soal { margin-bottom: 18px; }
+    .soal p { font-weight: bold; margin-bottom: 6px; }
+    label { display: block; margin: 4px 0; }
+    input[type=text], input[type=email] { width: 100%; padding: 10px; margin: 4px 0 12px; box-sizing: border-box; font-size: 16px; }
+    button { background: #2f5bea; color: #fff; border: none; padding: 12px 20px; font-size: 16px; border-radius: 6px; cursor: pointer; }
+    .error { color: #c00; margin: 8px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>BelajarPas</h1>
+
+    <!-- Halaman 1: kuis -->
+    <div id="halaman-kuis">
+      <p>Jawab 8 pertanyaan ini untuk tahu gaya belajarmu: visual, auditori, atau kinestetik.</p>
+      <form id="form-kuis"></form>
+      <p class="error" id="error-kuis"></p>
+      <button type="button" onclick="lanjutKeForm()">Lanjut</button>
+    </div>
+
+    <!-- Halaman 2: nama dan email -->
+    <div id="halaman-form" class="hidden">
+      <h2>Satu langkah lagi</h2>
+      <p>Isi nama dan email untuk melihat hasilmu. (Hanya contoh, data tidak disimpan.)</p>
+      <label for="nama">Nama</label>
+      <input type="text" id="nama">
+      <label for="email">Email</label>
+      <input type="email" id="email">
+      <p class="error" id="error-form"></p>
+      <button type="button" onclick="lihatHasil()">Lihat hasil</button>
+    </div>
+
+    <!-- Halaman 3: hasil -->
+    <div id="halaman-hasil" class="hidden">
+      <h2 id="judul-hasil"></h2>
+      <p id="deskripsi-hasil"></p>
+      <p id="skor-hasil"></p>
+      <h3>Tips untukmu</h3>
+      <ul id="tips-hasil"></ul>
+      <button type="button" onclick="location.reload()">Ulangi kuis</button>
+    </div>
+  </div>
+
+  <script>
+    // Setiap pilihan jawaban punya kode: V = visual, A = auditori, K = kinestetik
+    var pertanyaan = [
+      ["Saat belajar materi baru, kamu paling nyaman dengan...", ["Melihat gambar atau video", "Mendengar penjelasan", "Langsung mencoba"]],
+      ["Kalau lupa cara menulis sebuah kata, kamu biasanya...", ["Membayangkan bentuk tulisannya", "Mengeja dalam hati", "Menuliskannya beberapa kali"]],
+      ["Untuk mengingat materi ujian, kamu...", ["Mencatat dengan warna dan diagram", "Membaca keras atau merekam suara", "Mengerjakan banyak latihan soal"]],
+      ["Kalau diberi petunjuk arah, kamu lebih suka...", ["Peta atau gambar", "Penjelasan lisan", "Langsung jalan dan coba"]],
+      ["Di kelas, kamu paling cepat bosan saat...", ["Hanya ada tulisan panjang", "Tidak ada diskusi", "Tidak boleh bergerak atau mencoba"]],
+      ["Waktu belajar kelompok, kamu paling cocok...", ["Membuat poster atau ringkasan", "Menjelaskan ke teman", "Menyiapkan alat atau praktik"]],
+      ["Kamu paling mudah ingat orang baru lewat...", ["Wajahnya", "Nama dan suaranya", "Apa yang dikerjakan bersama"]],
+      ["Saat merakit barang baru, kamu...", ["Mengikuti gambar langkahnya", "Minta orang membacakan langkahnya", "Langsung merakit sambil coba-coba"]]
+    ];
+    var kode = ["V", "A", "K"];
+
+    var hasilGaya = {
+      V: { nama: "Visual", deskripsi: "Kamu paling mudah paham lewat gambar, warna, dan diagram.",
+           tips: ["Buat catatan berwarna atau peta konsep.", "Gunakan stabilo untuk bagian penting.", "Gambar ulang rumus atau alur dari ingatan."] },
+      A: { nama: "Auditori", deskripsi: "Kamu paling mudah paham lewat mendengar dan berdiskusi.",
+           tips: ["Rekam ringkasan dengan suaramu lalu putar ulang.", "Belajar bareng teman dan saling menjelaskan.", "Baca catatan dengan suara pelan."] },
+      K: { nama: "Kinestetik", deskripsi: "Kamu paling mudah paham lewat praktik dan bergerak.",
+           tips: ["Kerjakan banyak soal latihan.", "Belajar sambil berdiri atau jalan.", "Buat model atau percobaan kecil."] }
+    };
+
+    // Tampilkan semua pertanyaan di halaman
+    var formKuis = document.getElementById("form-kuis");
+    for (var i = 0; i < pertanyaan.length; i++) {
+      var html = '<div class="soal"><p>' + (i + 1) + '. ' + pertanyaan[i][0] + '</p>';
+      for (var j = 0; j < 3; j++) {
+        html += '<label><input type="radio" name="q' + i + '" value="' + j + '"> ' + pertanyaan[i][1][j] + '</label>';
+      }
+      html += '</div>';
+      formKuis.innerHTML += html;
+    }
+
+    // Cek semua pertanyaan sudah dijawab, lalu pindah ke form nama/email
+    function lanjutKeForm() {
+      for (var i = 0; i < pertanyaan.length; i++) {
+        if (!document.querySelector('input[name="q' + i + '"]:checked')) {
+          document.getElementById("error-kuis").textContent = "Pertanyaan nomor " + (i + 1) + " belum dijawab.";
+          return;
+        }
+      }
+      document.getElementById("halaman-kuis").classList.add("hidden");
+      document.getElementById("halaman-form").classList.remove("hidden");
+    }
+
+    // Cek nama dan email, hitung skor, tampilkan hasil
+    function lihatHasil() {
+      var nama = document.getElementById("nama").value.trim();
+      var email = document.getElementById("email").value.trim();
+      if (nama === "" || email.indexOf("@") === -1 || email.indexOf(".") === -1) {
+        document.getElementById("error-form").textContent = "Isi nama dan email dengan benar ya.";
+        return;
+      }
+
+      var skor = { V: 0, A: 0, K: 0 };
+      for (var i = 0; i < pertanyaan.length; i++) {
+        var pilihan = document.querySelector('input[name="q' + i + '"]:checked').value;
+        skor[kode[pilihan]]++;
+      }
+
+      // Cari skor tertinggi
+      var menang = "V";
+      if (skor.A > skor[menang]) menang = "A";
+      if (skor.K > skor[menang]) menang = "K";
+      var hasil = hasilGaya[menang];
+
+      document.getElementById("judul-hasil").textContent = nama + ", gaya belajarmu: " + hasil.nama;
+      document.getElementById("deskripsi-hasil").textContent = hasil.deskripsi;
+      document.getElementById("skor-hasil").textContent = "Skor: Visual " + skor.V + ", Auditori " + skor.A + ", Kinestetik " + skor.K + " (dari 8).";
+      var daftar = "";
+      for (var t = 0; t < hasil.tips.length; t++) {
+        daftar += "<li>" + hasil.tips[t] + "</li>";
+      }
+      document.getElementById("tips-hasil").innerHTML = daftar;
+
+      document.getElementById("halaman-form").classList.add("hidden");
+      document.getElementById("halaman-hasil").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
